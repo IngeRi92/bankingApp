@@ -146,25 +146,29 @@ public class BankingService {
         }
     }
 
-    private void withdrawMoney(){
-        System.out.println("Enter amount to withdraw: ");
+    private void withdrawMoney() {
+        System.out.print("Enter amount to withdraw from savings account: $");
         String input = readLineOrStop();
+        if (input == null) return; 
         BigDecimal amount;
         try {
             amount = new BigDecimal(input);
         } catch (NumberFormatException e) {
-            System.out.println("Invalid amount");
-            return;
-        }
-        if(amount.compareTo(BigDecimal.ZERO)<=0){
-            System.out.println("Amount must be positive");
+            System.out.println();
             return;
         }
         try {
             currentUser.getSavingsAccount().withdraw(amount);
             currentUser.setCash(currentUser.getCash().add(amount));
-        } catch(exception.InvalidAmountException e){
-            System.out.println(e.getMessage());
+            System.out.println("Withdrawal successful.");
+            System.out.println();
+        } catch (exception.InvalidAmountException e) {
+            if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+                System.out.println("Withdrawal failed: amount must be positive");
+            } else {
+                System.out.println("Withdrawal failed: Insufficient funds");
+            }
+            System.out.println();
         }
     }
 
