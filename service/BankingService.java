@@ -52,7 +52,7 @@ public class BankingService {
         if (name == null) return;
         User user = usersByName.get(name);
         if(user == null){
-            System.out.println("User not found");
+            System.out.println("User not found. Please try again.");
             return;
         }
 
