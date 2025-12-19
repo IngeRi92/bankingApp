@@ -119,17 +119,19 @@ public class BankingService {
     }
 
     private void depositMoney(){
-        System.out.println("Enter amount to deposit to savings account: $");
+        System.out.print("Enter amount to deposit to savings account: $");
         String input = readLineOrStop();
+        if (input == null) return;
         BigDecimal amount;
-
         try {
             amount = new BigDecimal(input);
         } catch (NumberFormatException e) {
+             System.out.println();
             return;
         }
         if (currentUser.getCash().compareTo(amount)<0){
-            System.out.print("Deposit failed: Insufficient cash on hand");
+            System.out.println("Deposit failed: Insufficient cash on hand");
+            System.out.println();
             return;
         }
         try {
@@ -137,7 +139,7 @@ public class BankingService {
             currentUser.getSavingsAccount().deposit(amount);
         }
             catch (exception.InvalidAmountException e) {
-            System.out.print("Deposit failed: amount must be positive");
+            System.out.println("Deposit failed: amount must be positive");
             System.out.println();
         }
     }
