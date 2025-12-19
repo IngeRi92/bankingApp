@@ -268,53 +268,45 @@ public class BankingService {
         }
     }
 
-    private void investInFunds(){
-        System.out.println("Choose fund:");
-        System.out.println("1. LOW_RISK");
-        System.out.println("2. MEDIUM_RISK");
-        System.out.println("3. HIGH_RISK");
-        System.out.print("Choose: ");
+    private void investInFunds() {
+        System.out.println("Available funds:");
+        System.out.println("LOW_RISK");
+        System.out.println("MEDIUM_RISK");
+        System.out.println("HIGH_RISK");
+        System.out.print("Enter fund to invest in: ");
         String fundInput = readLineOrStop();
-        int choice;
-        try {
-            choice =Integer.parseInt(fundInput);
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid option");
-            return;
-        }
+        if (fundInput == null) return;
         Fund fund;
-        switch (choice) {
-            case 1 -> fund = Fund.LOW_RISK;
-            case 2 -> fund = Fund.MEDIUM_RISK;
-            case 3 -> fund = Fund.HIGH_RISK;
-            default -> {
-                System.out.println("Invalid option");
-                return;
-            }
-        }
-        System.out.println("Enter amount to invest: ");
-        if(!scanner.hasNextLine()){
-            running =false;
+        try {
+            fund = Fund.valueOf(fundInput.trim());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid fund.");
+            System.out.println();
             return;
         }
-        String amountInput = scanner.nextLine().trim();
+        System.out.print("Enter amount to invest: $");
+        String amountInput = readLineOrStop();
+        if (amountInput == null) return;
         BigDecimal amount;
         try {
             amount = new BigDecimal(amountInput);
         } catch (NumberFormatException e) {
-            System.out.println("Invalid amount");
-            return;
-        }
-        if (amount.compareTo(BigDecimal.ZERO)<=0){
-            System.out.println("Amount must be positive");
+            System.out.println();
             return;
         }
         try {
             currentUser.getInvestmentAccount().withdraw(amount);
             BigDecimal currentFund = currentUser.getFundBalance(fund);
             currentUser.setFundBalance(fund, currentFund.add(amount));
+            System.out.println("Investment successful.");
+            System.out.println();
         } catch (exception.InvalidAmountException e) {
-            System.out.println(e.getMessage());
+            if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+                System.out.println("Investment failed: amount must be positive");
+            } else {
+                System.out.println("Investment failed: Insufficient funds");
+            }
+            System.out.println();
         }
     }
 
