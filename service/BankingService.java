@@ -118,16 +118,17 @@ public class BankingService {
         }
     }
 
-    private void showBalance(){
+    private void showBalance() {
         currentUser.applyGrowthOnView();
         System.out.println("Savings account balance: " + formatMoney(currentUser.getSavingsAccount().getBalance()));
         System.out.println("Investment account balance:");
-        BigDecimal totalInvested = BigDecimal.ZERO;
+        System.out.println("* Not Invested: " + formatMoney(currentUser.getInvestmentAccount().getBalance()));
         for (Fund fund : Fund.values()) {
-            totalInvested = totalInvested.add(currentUser.getFundBalance(fund));
+            BigDecimal fundBal = currentUser.getFundBalance(fund);
+            if (fundBal.compareTo(BigDecimal.ZERO) > 0) {
+                System.out.println("* " + fund.name() + ": " + formatMoney(fundBal));
+            }
         }
-        BigDecimal notInvested = currentUser.getInvestmentAccount().getBalance();
-        System.out.println("* Not Invested: " + formatMoney(notInvested));
         System.out.println();
     }
 
