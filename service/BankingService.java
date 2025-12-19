@@ -57,6 +57,8 @@ public class BankingService {
         }
 
         currentUser = user;
+        System.out.println("Welcome, " + currentUser.getName() + "!");
+        System.out.println();
     }
 
     private void showMenu(){
@@ -73,8 +75,11 @@ public class BankingService {
     }
 
     private void handleMenuChoice(){
-        System.out.println("Select an option: ");
+        System.out.print("Enter your choice: ");
         String input = readLineOrStop();
+        if (input == null) {
+            return;
+        }
         int choice;
         try {
             choice = Integer.parseInt(input);
@@ -92,7 +97,7 @@ public class BankingService {
             case 7 -> withdrawAllInvestments();
             case 8 -> currentUser = null;
             case 9 -> running = false;
-            default -> System.out.println("Not implemented yet");
+            default -> System.out.println("Invalid option");
         }
     }
 
