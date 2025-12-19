@@ -287,7 +287,10 @@ public class BankingService {
         System.out.println("HIGH_RISK");
         System.out.print("Enter fund to invest in: ");
         String fundInput = readLineOrCancel();
-        if (fundInput == null) return;
+        if (fundInput == null) {
+            System.out.println();
+            return;
+        }
         Fund fund;
         try {
             fund = Fund.valueOf(fundInput.trim());
