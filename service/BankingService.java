@@ -246,7 +246,7 @@ public class BankingService {
         try {
             amount = new BigDecimal(amountLine);
         } catch (NumberFormatException e) {
-            System.out.print("Invalid choice.");
+            System.out.println("Invalid choice.");
             System.out.println();
             return;
         }
