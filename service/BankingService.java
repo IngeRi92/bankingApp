@@ -119,14 +119,13 @@ public class BankingService {
     }
 
     private void depositMoney(){
-        System.out.println("Enter amount to deposit: ");
+        System.out.print("Enter amount to deposit to savings account: $");
         String input = readLineOrStop();
         BigDecimal amount;
 
         try {
             amount = new BigDecimal(input);
         } catch (NumberFormatException e) {
-            System.out.println("Invalid amount");
             return;
         }
         if(amount.compareTo(BigDecimal.ZERO)<=0){
