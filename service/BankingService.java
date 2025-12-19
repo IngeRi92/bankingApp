@@ -1,5 +1,312 @@
 package service;
 
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Scanner;
+import model.Fund;
+import model.User;
+
 public class BankingService {
+    private final Scanner scanner;
+    private final Map<String,User> usersByName;
+    private User currentUser;
+    private boolean running;
     
+    public BankingService(Scanner scanner){
+        this.scanner = scanner;
+        this.usersByName = new HashMap<>();
+
+        usersByName.put("Alice", new User("Alice"));
+        usersByName.put("Bob", new User("Bob"));
+        usersByName.put("Charlie", new User("Charlie"));
+        usersByName.put("Diana", new User("Diana"));
+
+        this.currentUser = null;
+        this.running = true;
+    }
+
+    public void run(){
+        while(running){
+            if(currentUser == null){
+                handleLogin();
+            }
+            else{
+                showMenu();
+                handleMenuChoice();
+            }
+        }
+    }
+
+    private String readLineOrStop(){
+        if(!scanner.hasNextLine()){
+            running = false;
+            return null;
+        }
+        return scanner.nextLine().trim();
+    }
+
+    private void handleLogin(){
+        System.out.println("Enter your username: ");
+        String name = readLineOrStop();
+        if (name == null) return;
+        User user = usersByName.get(name);
+        if(user == null){
+            System.out.println("User not found");
+            return;
+        }
+
+        currentUser = user;
+    }
+
+    private void showMenu(){
+        System.out.println(" --- Banking App Menu ---");
+        System.out.println("1. Show balance");
+        System.out.println("2. Deposit money");
+        System.out.println("3. Withdraw money");
+        System.out.println("4. Send money to a person");
+        System.out.println("5. Invest in funds");
+        System.out.println("6. Transfer between accounts");
+        System.out.println("7. Withdraw all investments");
+        System.out.println("8. Logout");
+        System.out.println("9. Exit");
+    }
+
+    private void handleMenuChoice(){
+        System.out.println("Select an option: ");
+        String input = readLineOrStop();
+        int choice;
+        try {
+            choice = Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid option");
+            return;
+        }
+        switch(choice){
+            case 1 -> showBalance();
+            case 2 -> depositMoney();
+            case 3 -> withdrawMoney();
+            case 4 -> sendMoney();
+            case 5 -> investInFunds();
+            case 6 -> transferBetweenAccounts();
+            case 7 -> withdrawAllInvestments();
+            case 8 -> currentUser = null;
+            case 9 -> running = false;
+            default -> System.out.println("Not implemented yet");
+        }
+    }
+
+    private void showBalance(){
+        currentUser.applyGrowthOnView();
+        System.out.println(" --- Balance ---");
+        System.out.println("Cash: " + currentUser.getCash());
+        System.out.println("Savings: " + currentUser.getSavingsAccount().getBalance());
+        System.out.println("Investment: " + currentUser.getInvestmentAccount().getBalance());
+        System.out.println("Funds:");
+        System.out.println("LOW_RISK: " + currentUser.getFundBalance(model.Fund.LOW_RISK));
+        System.out.println("MEDIUM_RISK: " + currentUser.getFundBalance(model.Fund.MEDIUM_RISK));
+        System.out.println("HIGH_RISK: " + currentUser.getFundBalance(model.Fund.HIGH_RISK));
+    }
+
+    private void depositMoney(){
+        System.out.println("Enter amount to deposit: ");
+        String input = readLineOrStop();
+        BigDecimal amount;
+
+        try {
+            amount = new BigDecimal(input);
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid amount");
+            return;
+        }
+        if(amount.compareTo(BigDecimal.ZERO)<=0){
+            System.out.println("Amount must be positive");
+            return;
+        }
+        if (currentUser.getCash().compareTo(amount)<0){
+            System.out.println("Insufficient cash");
+            return;
+        }
+        try {
+            currentUser.setCash(currentUser.getCash().subtract(amount));
+            currentUser.getSavingsAccount().deposit(amount);
+        } catch (exception.InvalidAmountException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void withdrawMoney(){
+        System.out.println("Enter amount to withdraw: ");
+        String input = readLineOrStop();
+        BigDecimal amount;
+        try {
+            amount = new BigDecimal(input);
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid amount");
+            return;
+        }
+        if(amount.compareTo(BigDecimal.ZERO)<=0){
+            System.out.println("Amount must be positive");
+            return;
+        }
+        try {
+            currentUser.getSavingsAccount().withdraw(amount);
+            currentUser.setCash(currentUser.getCash().add(amount));
+        } catch(exception.InvalidAmountException e){
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void sendMoney(){
+        System.out.println("Enter recipient name: ");
+        String recipientName = readLineOrStop();
+        User recipient = usersByName.get(recipientName);
+        if(recipient == null){
+            System.out.println("User not found");
+            return;
+        }
+        if(recipient.getName().equals(currentUser.getName())){
+            System.out.println("Cannot send money to yourself");
+            return;
+        }
+        System.out.println("Enter amount to send: ");
+        if(!scanner.hasNextLine()){
+            running = false;
+            return;
+        }
+        String amountInput = scanner.nextLine().trim();
+        BigDecimal amount;
+        try {
+            amount = new BigDecimal(amountInput);
+        }catch(NumberFormatException e){
+            System.out.println("Invalid amount");
+            return;
+        }
+        if(amount.compareTo(BigDecimal.ZERO)<=0){
+            System.out.println("Amount must be positive");
+            return;
+        }
+        try {
+            currentUser.getSavingsAccount().withdraw(amount);
+            recipient.getSavingsAccount().deposit(amount);
+        } catch(exception.InvalidAmountException e){
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void transferBetweenAccounts(){
+        System.out.println("Transfer direction:");
+        System.out.println("1. Savings -> Investment");
+        System.out.println("2. Investment -> Savings");
+        System.out.print("Choose: ");
+        String dirInput = readLineOrStop();
+        int dir;
+        try {
+            dir = Integer.parseInt(dirInput);
+        } catch(NumberFormatException e){
+            System.out.println("Invalid option");
+            return;
+        }
+        if(dir!= 1 && dir != 2){
+            System.out.println("Invalid option");
+            return;
+        }
+        System.out.println("Enter amount to transfer: ");
+        if(!scanner.hasNextLine()){
+            running = false;
+            return;
+        }
+        String amountInput = scanner.nextLine().trim();
+        BigDecimal amount;
+        try {
+            amount = new BigDecimal(amountInput);
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid amount");
+            return;
+        }
+        if(amount.compareTo(BigDecimal.ZERO)<=0){
+            System.out.println("Amount must be positive");
+            return;
+        }
+        try {
+            if(dir ==1){
+                currentUser.getSavingsAccount().withdraw(amount);
+                currentUser.getInvestmentAccount().deposit(amount);
+            }
+            else{
+                currentUser.getInvestmentAccount().withdraw(amount);
+                currentUser.getSavingsAccount().deposit(amount);
+            }
+        } catch (exception.InvalidAmountException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void investInFunds(){
+        System.out.println("Choose fund:");
+        System.out.println("1. LOW_RISK");
+        System.out.println("2. MEDIUM_RISK");
+        System.out.println("3. HIGH_RISK");
+        System.out.print("Choose: ");
+        String fundInput = readLineOrStop();
+        int choice;
+        try {
+            choice =Integer.parseInt(fundInput);
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid option");
+            return;
+        }
+        Fund fund;
+        switch (choice) {
+            case 1 -> fund = Fund.LOW_RISK;
+            case 2 -> fund = Fund.MEDIUM_RISK;
+            case 3 -> fund = Fund.HIGH_RISK;
+            default -> {
+                System.out.println("Invalid option");
+                return;
+            }
+        }
+        System.out.println("Enter amount to invest: ");
+        if(!scanner.hasNextLine()){
+            running =false;
+            return;
+        }
+        String amountInput = scanner.nextLine().trim();
+        BigDecimal amount;
+        try {
+            amount = new BigDecimal(amountInput);
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid amount");
+            return;
+        }
+        if (amount.compareTo(BigDecimal.ZERO)<=0){
+            System.out.println("Amount must be positive");
+            return;
+        }
+        try {
+            currentUser.getInvestmentAccount().withdraw(amount);
+            BigDecimal currentFund = currentUser.getFundBalance(fund);
+            currentUser.setFundBalance(fund, currentFund.add(amount));
+        } catch (exception.InvalidAmountException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void withdrawAllInvestments(){
+        BigDecimal total = BigDecimal.ZERO;
+        for(Fund fund: Fund.values()){
+            BigDecimal amountInFund = currentUser.getFundBalance(fund);
+            if(amountInFund.compareTo(BigDecimal.ZERO)>0){
+                total = total.add(amountInFund);
+                currentUser.setFundBalance(fund, BigDecimal.ZERO);
+            }
+        }
+        if(total.compareTo(BigDecimal.ZERO)>0){
+            try {
+                currentUser.getInvestmentAccount().deposit(total);
+            } catch (exception.InvalidAmountException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
 }
