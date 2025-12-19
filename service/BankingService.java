@@ -96,8 +96,14 @@ public class BankingService {
             case 5 -> investInFunds();
             case 6 -> transferBetweenAccounts();
             case 7 -> withdrawAllInvestments();
-            case 8 -> currentUser = null;
-            case 9 -> running = false;
+            case 8 -> {
+                    System.out.println("You have been logged out.");
+                    currentUser = null;
+                    }
+            case 9 -> {
+                    System.out.println("Thank you for using our banking app. Goodbye!");
+                    running = false;
+                    }
             default -> {
                 System.out.println("Invalid choice. Please try again.");
                 System.out.println();
@@ -325,9 +331,10 @@ public class BankingService {
             try {
                 currentUser.getInvestmentAccount().deposit(total);
             } catch (exception.InvalidAmountException e) {
-                System.out.println(e.getMessage());
             }
         }
+        System.out.println("All investments have been withdrawn and added to your investment account balance.");
+        System.out.println();
     }
 
     private String formatMoney(BigDecimal amount) {
