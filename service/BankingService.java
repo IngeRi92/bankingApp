@@ -285,7 +285,7 @@ public class BankingService {
         System.out.println("LOW_RISK");
         System.out.println("MEDIUM_RISK");
         System.out.println("HIGH_RISK");
-        System.out.print("Enter fund to invest in: ");
+        System.out.println("Enter fund to invest in: ");
         String fundInput = readLineOrCancel();
         if (fundInput == null) return;
         Fund fund;
@@ -314,9 +314,9 @@ public class BankingService {
             System.out.println();
         } catch (exception.InvalidAmountException e) {
             if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-                System.out.println("Investment failed: amount must be positive");
+                System.out.println("Failed to invest: amount must be positive");
             } else {
-                System.out.println("Investment failed: Insufficient funds");
+                System.out.println("Failed to invest: Insufficient funds");
             }
             System.out.println();
         }
