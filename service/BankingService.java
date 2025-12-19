@@ -47,7 +47,7 @@ public class BankingService {
     }
 
     private void handleLogin(){
-        System.out.println("Enter your username: ");
+        System.out.println("Enter your name to login: ");
         String name = readLineOrStop();
         if (name == null) return;
         User user = usersByName.get(name);
