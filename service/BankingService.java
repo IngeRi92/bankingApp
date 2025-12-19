@@ -214,42 +214,39 @@ public class BankingService {
         }
     }
 
-    private void transferBetweenAccounts(){
+    private void transferBetweenAccounts() {
         System.out.println("1. Transfer from savings to investment");
         System.out.println("2. Transfer from investment to savings");
         System.out.print("Enter your choice: ");
-        String dirInput = readLineOrStop();
-        if (dirInput == null) return;
+        String dirLine = readLineOrStop();
+        if (dirLine == null) return;
         int dir;
         try {
-            dir = Integer.parseInt(dirInput);
-        } catch(NumberFormatException e){
-            System.out.println("Invalid choice.");
-            System.out.println();
-            return;
-        }
-        if(dir!= 1 && dir != 2){
-            System.out.println("Invalid choice.");
-            System.out.println();
-            return;
+            dir = Integer.parseInt(dirLine);
+        } catch (NumberFormatException e) {
+            dir = -1;
         }
         System.out.print("Enter amount to transfer: $");
-        String amountInput = readLineOrStop();
-        if (amountInput == null) return;
+        String amountLine = readLineOrStop();
+        if (amountLine == null) return;
         BigDecimal amount;
         try {
-            amount = new BigDecimal(amountInput);
+            amount = new BigDecimal(amountLine);
         } catch (NumberFormatException e) {
             System.out.println("Invalid choice.");
             System.out.println();
             return;
         }
+        if (dir != 1 && dir != 2) {
+            System.out.println("Invalid choice.");
+            System.out.println();
+            return;
+        }
         try {
-            if(dir ==1){
+            if (dir == 1) {
                 currentUser.getSavingsAccount().withdraw(amount);
                 currentUser.getInvestmentAccount().deposit(amount);
-            }
-            else{
+            } else {
                 currentUser.getInvestmentAccount().withdraw(amount);
                 currentUser.getSavingsAccount().deposit(amount);
             }
