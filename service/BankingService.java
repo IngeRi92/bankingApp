@@ -172,40 +172,44 @@ public class BankingService {
         }
     }
 
-    private void sendMoney(){
-        System.out.println("Enter recipient name: ");
+    private void sendMoney() {
+        System.out.println("Available recipients:");
+        for (String name : new String[]{"Alice", "Bob", "Charlie", "Diana"}) {
+            if (!name.equals(currentUser.getName())) {
+                System.out.println(name);
+            }
+        }
+        System.out.print("Enter recipient's name: ");
         String recipientName = readLineOrStop();
+        if (recipientName == null) return;
         User recipient = usersByName.get(recipientName);
-        if(recipient == null){
-            System.out.println("User not found");
+        if (recipient == null || recipient.getName().equals(currentUser.getName())) {
+            System.out.println("Invalid recipient.");
+            System.out.println();
             return;
         }
-        if(recipient.getName().equals(currentUser.getName())){
-            System.out.println("Cannot send money to yourself");
-            return;
-        }
-        System.out.println("Enter amount to send: ");
-        if(!scanner.hasNextLine()){
-            running = false;
-            return;
-        }
-        String amountInput = scanner.nextLine().trim();
+        System.out.print("Enter amount to send: $");
+        String amountInput = readLineOrStop();
+        if (amountInput == null) return;
         BigDecimal amount;
         try {
             amount = new BigDecimal(amountInput);
-        }catch(NumberFormatException e){
-            System.out.println("Invalid amount");
-            return;
-        }
-        if(amount.compareTo(BigDecimal.ZERO)<=0){
-            System.out.println("Amount must be positive");
+        } catch (NumberFormatException e) {
+            System.out.println();
             return;
         }
         try {
             currentUser.getSavingsAccount().withdraw(amount);
             recipient.getSavingsAccount().deposit(amount);
-        } catch(exception.InvalidAmountException e){
-            System.out.println(e.getMessage());
+            System.out.println("Money sent successfully.");
+            System.out.println();
+        } catch (exception.InvalidAmountException e) {
+            if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+                System.out.println("Failed to send money: amount must be positive");
+            } else {
+                System.out.println("Failed to send money: Insufficient funds");
+            }
+            System.out.println();
         }
     }
 
