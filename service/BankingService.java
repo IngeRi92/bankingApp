@@ -46,6 +46,13 @@ public class BankingService {
         return scanner.nextLine().trim();
     }
 
+    private String readLineOrCancel() {
+        if (!scanner.hasNextLine()) {
+            return null;
+        }
+        return scanner.nextLine().trim();
+    }
+
     private void handleLogin(){
         System.out.print("Enter your name to login: ");
         String name = readLineOrStop();
@@ -244,7 +251,7 @@ public class BankingService {
             return;
         }
         if (dir != 1 && dir != 2) {
-            System.out.print("Invalid choice.");
+            System.out.println("Invalid choice.");
             System.out.println();
             return;
         }
@@ -274,7 +281,7 @@ public class BankingService {
         System.out.println("MEDIUM_RISK");
         System.out.println("HIGH_RISK");
         System.out.print("Enter fund to invest in: ");
-        String fundInput = readLineOrStop();
+        String fundInput = readLineOrCancel();
         if (fundInput == null) return;
         Fund fund;
         try {
