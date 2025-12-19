@@ -128,10 +128,6 @@ public class BankingService {
         } catch (NumberFormatException e) {
             return;
         }
-        if(amount.compareTo(BigDecimal.ZERO)<=0){
-            System.out.println("Amount must be positive");
-            return;
-        }
         if (currentUser.getCash().compareTo(amount)<0){
             System.out.println("Insufficient cash");
             return;
@@ -139,8 +135,10 @@ public class BankingService {
         try {
             currentUser.setCash(currentUser.getCash().subtract(amount));
             currentUser.getSavingsAccount().deposit(amount);
-        } catch (exception.InvalidAmountException e) {
-            System.out.println(e.getMessage());
+        }
+            catch (exception.InvalidAmountException e) {
+            System.out.println("Deposit failed: amount must be positive");
+            System.out.println();
         }
     }
 
