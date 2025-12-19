@@ -107,14 +107,15 @@ public class BankingService {
 
     private void showBalance(){
         currentUser.applyGrowthOnView();
-        System.out.println(" --- Balance ---");
-        System.out.println("Cash: " + currentUser.getCash());
-        System.out.println("Savings: " + currentUser.getSavingsAccount().getBalance());
-        System.out.println("Investment: " + currentUser.getInvestmentAccount().getBalance());
-        System.out.println("Funds:");
-        System.out.println("LOW_RISK: " + currentUser.getFundBalance(model.Fund.LOW_RISK));
-        System.out.println("MEDIUM_RISK: " + currentUser.getFundBalance(model.Fund.MEDIUM_RISK));
-        System.out.println("HIGH_RISK: " + currentUser.getFundBalance(model.Fund.HIGH_RISK));
+        System.out.println("Savings account balance: " + formatMoney(currentUser.getSavingsAccount().getBalance()));
+        System.out.println("Investment account balance:");
+        BigDecimal totalInvested = BigDecimal.ZERO;
+        for (Fund fund : Fund.values()) {
+            totalInvested = totalInvested.add(currentUser.getFundBalance(fund));
+        }
+        BigDecimal notInvested = currentUser.getInvestmentAccount().getBalance();
+        System.out.println("* Not Invested: " + formatMoney(notInvested));
+        System.out.println();
     }
 
     private void depositMoney(){
@@ -317,5 +318,9 @@ public class BankingService {
                 System.out.println(e.getMessage());
             }
         }
+    }
+
+    private String formatMoney(BigDecimal amount) {
+        return "$" + amount.setScale(2, java.math.RoundingMode.HALF_UP);
     }
 }
