@@ -263,7 +263,12 @@ public class BankingService {
                 currentUser.getInvestmentAccount().withdraw(amount);
                 currentUser.getSavingsAccount().deposit(amount);
             }
-            System.out.println("Transfer successful.");
+            String amountText = amount.stripTrailingZeros().toPlainString();
+            if (dir == 1) {
+                System.out.println("Successfully transferred $" + amountText + " to investment account.");
+            } else {
+                System.out.println("Successfully transferred $" + amountText + " to savings account.");
+            }
             System.out.println();
         } catch (exception.InvalidAmountException e) {
             if (amount.compareTo(BigDecimal.ZERO) <= 0) {
