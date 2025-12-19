@@ -84,7 +84,8 @@ public class BankingService {
         try {
             choice = Integer.parseInt(input);
         } catch (NumberFormatException e) {
-            System.out.println("Invalid option");
+            System.out.println("Invalid choice. Please try again.");
+            System.out.println();
             return;
         }
         switch(choice){
@@ -97,7 +98,10 @@ public class BankingService {
             case 7 -> withdrawAllInvestments();
             case 8 -> currentUser = null;
             case 9 -> running = false;
-            default -> System.out.println("Invalid option");
+            default -> {
+                System.out.println("Invalid choice. Please try again.");
+                System.out.println();
+            }
         }
     }
 
