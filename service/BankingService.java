@@ -137,6 +137,8 @@ public class BankingService {
         try {
             currentUser.setCash(currentUser.getCash().subtract(amount));
             currentUser.getSavingsAccount().deposit(amount);
+            System.out.println("Deposit successful.");
+            System.out.println();
         }
             catch (exception.InvalidAmountException e) {
             System.out.println("Deposit failed: amount must be positive");
