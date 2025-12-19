@@ -62,7 +62,7 @@ public class BankingService {
     }
 
     private void showMenu(){
-        System.out.println(" --- Banking App Menu ---");
+        System.out.println("--- Banking App Menu ---");
         System.out.println("1. Show balance");
         System.out.println("2. Deposit money");
         System.out.println("3. Withdraw money");
