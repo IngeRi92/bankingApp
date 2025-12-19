@@ -313,7 +313,8 @@ public class BankingService {
             currentUser.getInvestmentAccount().withdraw(amount);
             BigDecimal currentFund = currentUser.getFundBalance(fund);
             currentUser.setFundBalance(fund, currentFund.add(amount));
-            System.out.println("Investment successful.");
+            String amountText = amount.stripTrailingZeros().toPlainString();
+            System.out.println("Successfully invested $" + amountText + " in " + fund.name() + " fund");
             System.out.println();
         } catch (exception.InvalidAmountException e) {
             if (amount.compareTo(BigDecimal.ZERO) <= 0) {
