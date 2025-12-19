@@ -285,7 +285,7 @@ public class BankingService {
         System.out.println("LOW_RISK");
         System.out.println("MEDIUM_RISK");
         System.out.println("HIGH_RISK");
-        System.out.println("Enter fund to invest in: ");
+        System.out.print("Enter fund to invest in: ");
         String fundInput = readLineOrCancel();
         if (fundInput == null) return;
         Fund fund;
