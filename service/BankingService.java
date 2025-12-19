@@ -201,7 +201,8 @@ public class BankingService {
         try {
             currentUser.getSavingsAccount().withdraw(amount);
             recipient.getSavingsAccount().deposit(amount);
-            System.out.println("Sent " + formatMoney(amount) + " to " + recipient.getName());
+            String amountText = amount.stripTrailingZeros().toPlainString();
+            System.out.println("Sent $" + amountText + " to " + recipient.getName());
             System.out.println();
         } catch (exception.InvalidAmountException e) {
             if (amount.compareTo(BigDecimal.ZERO) <= 0) {
