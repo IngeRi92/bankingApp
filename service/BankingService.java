@@ -119,7 +119,7 @@ public class BankingService {
     }
 
     private void depositMoney(){
-        System.out.print("Enter amount to deposit to savings account: $");
+        System.out.println("Enter amount to deposit to savings account: $");
         String input = readLineOrStop();
         BigDecimal amount;
 
