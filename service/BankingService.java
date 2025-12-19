@@ -215,37 +215,33 @@ public class BankingService {
     }
 
     private void transferBetweenAccounts(){
-        System.out.println("Transfer direction:");
-        System.out.println("1. Savings -> Investment");
-        System.out.println("2. Investment -> Savings");
-        System.out.print("Choose: ");
+        System.out.println("1. Transfer from savings to investment");
+        System.out.println("2. Transfer from investment to savings");
+        System.out.print("Enter your choice: ");
         String dirInput = readLineOrStop();
+        if (dirInput == null) return;
         int dir;
         try {
             dir = Integer.parseInt(dirInput);
         } catch(NumberFormatException e){
-            System.out.println("Invalid option");
+            System.out.println("Invalid choice.");
+            System.out.println();
             return;
         }
         if(dir!= 1 && dir != 2){
-            System.out.println("Invalid option");
+            System.out.println("Invalid choice.");
+            System.out.println();
             return;
         }
-        System.out.println("Enter amount to transfer: ");
-        if(!scanner.hasNextLine()){
-            running = false;
-            return;
-        }
-        String amountInput = scanner.nextLine().trim();
+        System.out.print("Enter amount to transfer: $");
+        String amountInput = readLineOrStop();
+        if (amountInput == null) return;
         BigDecimal amount;
         try {
             amount = new BigDecimal(amountInput);
         } catch (NumberFormatException e) {
-            System.out.println("Invalid amount");
-            return;
-        }
-        if(amount.compareTo(BigDecimal.ZERO)<=0){
-            System.out.println("Amount must be positive");
+            System.out.println("Invalid choice.");
+            System.out.println();
             return;
         }
         try {
@@ -257,8 +253,15 @@ public class BankingService {
                 currentUser.getInvestmentAccount().withdraw(amount);
                 currentUser.getSavingsAccount().deposit(amount);
             }
+            System.out.println("Transfer successful.");
+            System.out.println();
         } catch (exception.InvalidAmountException e) {
-            System.out.println(e.getMessage());
+            if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+                System.out.println("Transfer failed: amount must be positive");
+            } else {
+                System.out.println("Transfer failed: Insufficient funds");
+            }
+            System.out.println();
         }
     }
 
